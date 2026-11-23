@@ -110,6 +110,28 @@ describe('the shared talents', () => {
     })
   })
 
+  it('drops a portfolio whose address names no domain', () => {
+    // Given a profile whose portfolio is an address without a domain
+    const issues = [issue(1, SHARED, { body: body({ Portfólio: 'https://maria' }) })]
+
+    // When the talents are read
+    const [talent] = talents(issues, LABELS)
+
+    // Then the portfolio is dropped
+    expect(talent?.portfolio).toBeNull()
+  })
+
+  it('keeps a portfolio with a path on a domain', () => {
+    // Given a profile whose portfolio is a page on a domain
+    const issues = [issue(1, SHARED, { body: body({ Portfólio: 'https://lwglg.github.io/portfolio-spa' }) })]
+
+    // When the talents are read
+    const [talent] = talents(issues, LABELS)
+
+    // Then the portfolio is kept
+    expect(talent?.portfolio).toBe('https://lwglg.github.io/portfolio-spa')
+  })
+
   it('reads the GitHub login from the GitHub field', () => {
     // Given a profile whose GitHub field names an account
     const issues = [issue(1, SHARED, { body: body({ GitHub: 'https://github.com/maria-dev' }) })]

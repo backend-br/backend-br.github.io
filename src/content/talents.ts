@@ -29,7 +29,7 @@ const LINKEDIN = /^https:\/\/(www\.)?linkedin\.com\/in\/[\w%-]+\/?$/i
 
 const GITHUB = /^https:\/\/github\.com\/([a-z\d](?:[a-z\d-]{0,38}))\/?$/i
 
-const PORTFOLIO = /^https:\/\/[^\s<>"']+$/i
+const PORTFOLIO = /^https:\/\/(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s<>"']*)?$/i
 
 export interface Talent {
   readonly number: number
