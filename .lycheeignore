@@ -3,3 +3,5 @@ http://localhost.*
 https://www.linkedin.com/.*
 https://coodesh.com/jobs/.*
 https://jobs.quickin.io/.*
+^https://backend-br\.github\.io/
+^https://github\.com/backend-br/[^/]+/blob/
