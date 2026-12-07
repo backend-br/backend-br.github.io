@@ -106,6 +106,22 @@ export function talents(issues: readonly Issue[], labels: readonly Label[]): Tal
     .sort((a, b) => b.updated.localeCompare(a.updated) || a.number - b.number)
 }
 
+function hostOf(portfolio: string): string {
+  return new URL(portfolio).hostname
+}
+
+/** Names each host a portfolio points to, once. */
+export function portfolioHosts(found: readonly Talent[]): string[] {
+  return [...new Set(found.flatMap((talent) => (talent.portfolio === null ? [] : [hostOf(talent.portfolio)])))]
+}
+
+/** Drops the portfolios that point to one of the unregistered hosts. */
+export function withoutPortfolios(found: readonly Talent[], unregistered: ReadonlySet<string>): Talent[] {
+  return found.map((talent) =>
+    talent.portfolio !== null && unregistered.has(hostOf(talent.portfolio)) ? { ...talent, portfolio: null } : talent,
+  )
+}
+
 export function anchor(number: number): string {
   return `perfil-${number}`
 }

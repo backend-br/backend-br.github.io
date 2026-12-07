@@ -1,3 +1,4 @@
+import { resolve4 } from 'node:dns/promises'
 import { ORGANIZATION, rawUrl } from './catalog'
 import type { Discussion } from './forum'
 import { client, fileStore } from './http'
@@ -60,6 +61,19 @@ export function discussions(name: string): Promise<Discussion[]> {
 
 export function labels(name: string): Promise<Label[]> {
   return listing<Label>(`/repos/${ORGANIZATION}/${name}/labels`)
+}
+
+/** Names the hosts whose domain DNS answers does not exist, keeping those it fails to answer for. */
+export async function unregisteredHosts(hosts: readonly string[]): Promise<Set<string>> {
+  const answers = await Promise.all(
+    hosts.map((host) =>
+      resolve4(host).then(
+        () => null,
+        (error: NodeJS.ErrnoException) => (error.code === 'ENOTFOUND' ? host : null),
+      ),
+    ),
+  )
+  return new Set(answers.filter((host): host is string => host !== null))
 }
 
 export function file(name: string, path: string): Promise<string> {

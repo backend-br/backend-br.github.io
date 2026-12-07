@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Issue, Label } from './jobs'
-import { anchor, talents } from './talents'
+import { anchor, portfolioHosts, talents, withoutPortfolios } from './talents'
 
 const LABELS: readonly Label[] = [
   { name: 'Remoto', description: 'Tipo de alocação.' },
@@ -130,6 +130,39 @@ describe('the shared talents', () => {
 
     // Then the portfolio is kept
     expect(talent?.portfolio).toBe('https://lwglg.github.io/portfolio-spa')
+  })
+
+  it('names each portfolio host once', () => {
+    // Given two profiles on the same host, one on another host and one without a portfolio
+    const issues = [
+      issue(1, SHARED, { body: body({ Portfólio: 'https://maria.dev' }) }),
+      issue(2, SHARED, { body: body({ Portfólio: 'https://maria.dev/blog' }) }),
+      issue(3, SHARED, { body: body({ Portfólio: 'https://lwglg.github.io/portfolio-spa' }) }),
+      issue(4, SHARED),
+    ]
+
+    // When the hosts of their portfolios are named
+    const hosts = portfolioHosts(talents(issues, LABELS))
+
+    // Then each host is named once
+    expect(hosts.sort()).toEqual(['lwglg.github.io', 'maria.dev'])
+  })
+
+  it('drops the portfolios on an unregistered host and keeps the others', () => {
+    // Given a profile on an unregistered host and one on a registered host
+    const issues = [
+      issue(1, SHARED, { body: body({ Portfólio: 'https://maria.dev/blog' }) }),
+      issue(2, SHARED, { body: body({ Portfólio: 'https://lwglg.github.io/portfolio-spa' }) }),
+    ]
+
+    // When the portfolios on the unregistered host are dropped
+    const kept = withoutPortfolios(talents(issues, LABELS), new Set(['maria.dev']))
+
+    // Then only the portfolio on the registered host is kept
+    expect(kept.map((talent) => [talent.number, talent.portfolio])).toEqual([
+      [2, 'https://lwglg.github.io/portfolio-spa'],
+      [1, null],
+    ])
   })
 
   it('reads the GitHub login from the GitHub field', () => {

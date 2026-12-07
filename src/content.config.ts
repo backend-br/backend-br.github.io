@@ -24,7 +24,7 @@ import {
   withOrganization,
 } from './content/projects'
 import { catalogued } from './content/repositories'
-import { REPOSITORY as TALENTS, talents as sharedTalents } from './content/talents'
+import { portfolioHosts, REPOSITORY as TALENTS, talents as sharedTalents, withoutPortfolios } from './content/talents'
 import {
   isToolIndex,
   systemSlug,
@@ -49,6 +49,7 @@ import {
   optionalFile,
   organizationRepositories,
   repositoryFacts,
+  unregisteredHosts,
 } from './content/sources'
 
 const repositories = defineCollection({
@@ -209,7 +210,12 @@ const talents = defineCollection({
     name: 'backend-br-talents',
     load: async ({ store, logger }) => {
       const [issues, catalog] = await Promise.all([openIssues(TALENTS), labels(TALENTS)])
-      const found = sharedTalents(issues, catalog)
+      const shared = sharedTalents(issues, catalog)
+      const unregistered = await unregisteredHosts(portfolioHosts(shared))
+      if (unregistered.size > 0) {
+        logger.warn(`Dropped the portfolios on ${[...unregistered].join(', ')}, whose domains are not registered.`)
+      }
+      const found = withoutPortfolios(shared, unregistered)
       store.clear()
       for (const talent of found) {
         store.set({ id: String(talent.number), data: { ...talent } })
